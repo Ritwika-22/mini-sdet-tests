@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini User Manager</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 420px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            background: #222;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .user {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f1f1f1;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Mini User Manager</h1>
+    <p>Create and view users through a FastAPI backend.</p>
+
+    <input id="name" type="text" placeholder="Name">
+    <input id="email" type="email" placeholder="Email">
+
+    <button onclick="createUser()">Create User</button>
+
+    <div id="message"></div>
+
+    <h3>Users</h3>
+    <div id="users"></div>
+
+</div>
+
+<script>
+
+async function createUser() {
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const message = document.getElementById("message");
+
+    if (!name || !email) {
+        message.textContent = "Please enter both name and email.";
+        return;
+    }
+
+    try {
+
+        const response = await fetch("/users", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: name,
+                email: email
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            message.textContent = data.detail || "Something went wrong.";
+            return;
+        }
+
+        message.textContent = "User created successfully!";
+
+        document.getElementById("name").value = "";
+        document.getElementById("email").value = "";
+
+        loadUsers();
+
+    } catch (error) {
+        message.textContent = "Unable to connect to the server.";
+    }
+}
+
+
+async function loadUsers() {
+
+    const response = await fetch("/users");
+    const users = await response.json();
+
+    const container = document.getElementById("users");
+
+    container.innerHTML = "";
+
+    users.forEach(user => {
+
+        const div = document.createElement("div");
+
+        div.className = "user";
+
+        div.innerHTML = `
+            <strong>${user.name}</strong><br>
+            ${user.email}
+        `;
+
+        container.appendChild(div);
+    });
+}
+
+loadUsers();
+
+</script>
+
+</body>
+</html>
